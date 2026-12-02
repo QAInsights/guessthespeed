@@ -24,6 +24,19 @@ export interface Article {
 /** Every Speed School article, newest first. New article pages must be added here. */
 export const ARTICLES: Article[] = [
   {
+    path: "/mesh-wifi-vs-extender/",
+    title: "Mesh Wi-Fi vs Extender: Which Fixes a Slow Room?",
+    excerpt:
+      "Choose an extender, mesh Wi-Fi or Ethernet based on where your internet slows down, then test whether the change actually helped.",
+    category: "Guides",
+    published: "2026-12-02",
+    tldr: [
+      "Try an extender for one weak spot if it can sit where the router still has a usable signal. Consider mesh if several rooms need coverage.",
+      "A strong signal from your device to a mesh point does not rule out a weak link back to the router.",
+      "Compare Ethernet, Wi-Fi near the router and Wi-Fi in the slow room before you replace hardware or upgrade the plan.",
+    ],
+  },
+  {
     path: "/fiber-vs-cable-vs-5g-home-internet/",
     title: "Fiber vs Cable vs 5G Home Internet: Which Should You Choose?",
     excerpt:

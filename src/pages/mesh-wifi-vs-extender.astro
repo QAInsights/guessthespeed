@@ -1,0 +1,224 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleTools from '../components/ArticleTools.astro';
+import { ARTICLES } from '../lib/articles';
+import { downloadSeconds, formatDuration, mbpsToMBps } from '../lib/convert';
+import { DEV_USE_THRESHOLDS } from '../lib/devresult';
+import { ACTIVITY_RATES } from '../lib/speed-needs';
+import '../styles/site.css';
+
+const path = '/mesh-wifi-vs-extender/';
+const article = ARTICLES.find((entry) => entry.path === path);
+if (!article) throw new Error(`Missing article metadata for ${path}`);
+const title = 'Mesh Wi-Fi vs Extender: Which Fixes Your Slow Wi-Fi?';
+const description =
+  'Compare mesh Wi-Fi vs a Wi-Fi extender for slow rooms. Learn where to place a node, when to use Ethernet backhaul, and how to test speed before you buy.';
+
+const sources = {
+  layout: 'https://support.microsoft.com/en-us/windows/experience/connectivity-networking/wi-fi-and-your-home-layout',
+  extenders: 'https://support.google.com/googlehome/answer/7139494?hl=en',
+  mesh: 'https://support.google.com/googlehome/answer/7182746?hl=en',
+  placement: 'https://support.google.com/googlehome/answer/7183150?hl=en',
+  meshTest: 'https://support.google.com/googlehome/answer/7620337?hl=en',
+  wired: 'https://support.google.com/googlehome/answer/7215624?hl=en',
+  easyMesh: 'https://www.wi-fi.org/alternative-topologies',
+};
+
+const stream = ACTIVITY_RATES.streams4k;
+const dev4k = DEV_USE_THRESHOLDS.streaming4kDownMbps;
+const fileBytes = 1_000_000_000;
+const transferRows = [stream.down, dev4k].map((mbps) => ({
+  mbps,
+  megabytesPerSecond: mbpsToMBps(mbps),
+  time: formatDuration(downloadSeconds(fileBytes, mbps) ?? 0),
+}));
+
+const questions = [
+  {
+    question: 'Is mesh Wi-Fi better than an extender?',
+    answer: 'Try an extender for one weak spot if you can place it where the router still reaches. Consider mesh Wi-Fi if several rooms need better coverage and you can place the mesh points where they can reach each other.',
+    citation: { url: sources.mesh, label: 'Google on mesh coverage' },
+  },
+  {
+    question: 'Will mesh Wi-Fi increase my internet speed?',
+    answer: 'Mesh Wi-Fi can improve speed in a room where the old Wi-Fi signal was weak, but it does not change your internet plan. Compare a wired result with the room result before buying new Wi-Fi equipment.',
+    citation: { url: sources.meshTest, label: 'Google on mesh speed bottlenecks' },
+  },
+  {
+    question: 'Where should I put a Wi-Fi extender?',
+    answer: 'Start partway between the router and the weak spot, at an outlet where the router’s signal is still usable. Retest from the weak spot and try a different outlet if the room is still slow.',
+  },
+  {
+    question: 'Why is my mesh Wi-Fi slow even with full bars?',
+    answer: 'Your device may have a strong signal to the nearby mesh point while the point has a weak wireless connection back to the main router. Check the mesh connection in the router’s app if it offers that test, then move the point closer or use supported Ethernet backhaul.',
+    citation: { url: sources.meshTest, label: 'Google’s mesh test guide' },
+  },
+  {
+    question: 'Can I mix mesh Wi-Fi units from different brands?',
+    answer: 'Do not assume that mesh units work together just because both are labeled mesh. Wi-Fi EasyMesh is designed to let compatible access points from different vendors work together, but check compatibility for the exact models before buying.',
+    citation: { url: sources.easyMesh, label: 'Wi-Fi Alliance on EasyMesh' },
+  },
+  {
+    question: 'Is there a fixed speed penalty for a Wi-Fi extender?',
+    answer: 'There is no fixed penalty I can quote from the vendor guidance here. Measure from the room you want to fix, before and after, with the same device and the same test.',
+  },
+];
+
+const faqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: questions.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+};
+
+const articleSchema = {
+  '@type': 'Article',
+  headline: article.title,
+  description,
+  author: {
+    '@type': 'Person',
+    '@id': 'https://guessthespeed.com/#author',
+    name: 'NaveenKumar Namachivayam',
+    url: 'https://qainsights.com',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Guess the Speed',
+    url: 'https://guessthespeed.com',
+  },
+  datePublished: article.published,
+  mainEntityOfPage: `https://guessthespeed.com${path}`,
+};
+---
+
+<Base {title} {description} breadcrumb="Mesh Wi-Fi vs extender" schema={[articleSchema, faqSchema]}>
+  <main class="wrap content-page">
+    <span class="round-banner">Speed School</span>
+    <h1>{article.title}</h1>
+    <p class="lede">
+      Try a <strong>Wi-Fi extender for one weak spot</strong> if it can still reach the router, or consider <strong>mesh Wi-Fi for several rooms</strong>. Test where you actually use the device: for example, <a href={stream.source} rel="nofollow noopener">YouTube recommends a sustained <strong>{stream.down} Mbps</strong></a> for one 4K stream, regardless of which hardware gets the signal there.
+    </p>
+    <ArticleTools {path} />
+    <article class="content-card stk">
+      <p>
+        If a video plays fine in the living room and keeps stopping in the bedroom, I would not start with the internet bill. I would take the same laptop to both rooms. It is a habit from my performance testing days: change one thing and see what moves. Moving the laptop costs nothing, and it tells me more about where to look than the speed printed on a router box.
+      </p>
+
+      <h2>What is the difference between mesh Wi-Fi and an extender?</h2>
+      <p>
+        A basic Wi-Fi extender is an add-on that <a href={sources.extenders} rel="nofollow noopener">extends the range of a Wi-Fi network you already use</a>. <a href={sources.layout} rel="nofollow noopener">Microsoft suggests trying a plug-in network extender</a> if moving closer to your access point or moving the access point itself is not an option. I would look at one if the rest of the house already works and there is an outlet on the way to the weak room.
+      </p>
+      <p>
+        <a href={sources.mesh} rel="nofollow noopener">Google describes mesh Wi-Fi</a> as multiple devices that work as one network. In its setup, the first unit is the router and additional units are called points. I would consider mesh if the weak spots are on different floors or at opposite ends of the house. The advantage is not that the box says mesh. It is that you can put a point closer to where people actually sit rather than asking one router in a corner to reach everyone.
+      </p>
+      <p>
+        Read the model description rather than relying on the word extender. If you are adding equipment to an existing mesh, check whether the new unit can join it as a point. The <a href={sources.easyMesh} rel="nofollow noopener">Wi-Fi Alliance describes EasyMesh</a> as a standard that lets compatible access points work together and guide devices toward a better connection. That is not a promise that every product marked mesh will work with your router. <a href={sources.placement} rel="nofollow noopener">Google, for example, does not let Nest Wifi Pro join older Nest Wifi or Google Wifi units in a mesh</a>.
+      </p>
+      <p>
+        Think about whether people sit still or move around. I would not buy a whole mesh kit just to keep a TV connected in one room. A laptop that moves from the kitchen to a home office in the middle of a call is a different test. <a href={sources.extenders} rel="nofollow noopener">Google warns that a device can briefly lose Wi-Fi when it moves from an extender acting as a bridge back to the main network</a>. If you care about that handoff, walk your usual route while on a call after setup. A test taken beside each box cannot tell you what happened in between.
+      </p>
+
+      <h2>Which should you try first for a slow room?</h2>
+      <p>
+        Before buying anything, I would move the router if the cables let me. <a href={sources.layout} rel="nofollow noopener">Microsoft recommends a more central, higher spot with fewer obstacles</a>. If that is enough to fix the bedroom, stop there. If it is not, use the pattern of good and bad rooms to decide what to try next.
+      </p>
+      <div class="guide-table-wrap" role="region" aria-label="Wi-Fi fixes by household problem" tabindex="0">
+        <table class="guide-table">
+          <caption>What I would try before upgrading the plan</caption>
+          <thead>
+            <tr><th scope="col">Where it is slow</th><th scope="col">What to try</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">One room</th><td>Try an extender where it can still reach the router. <a href={sources.layout} rel="nofollow noopener">Microsoft</a></td></tr>
+            <tr><th scope="row">Several rooms</th><td>Try mesh, with points that can reach one another. <a href={sources.meshTest} rel="nofollow noopener">Google</a></td></tr>
+            <tr><th scope="row">Fixed desk or TV</th><td>If running a cable is practical, try Ethernet to the device. <a href={sources.mesh} rel="nofollow noopener">Google</a></td></tr>
+            <tr><th scope="row">Behind a wall with a network jack</th><td>Check whether your mesh model can use wired backhaul. <a href={sources.wired} rel="nofollow noopener">Google</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        A desk is a nice example. If the only complaint comes from one computer and I can connect it directly with a cable, I would do that before replacing the router. If the whole room needs Wi-Fi, though, a cable to a compatible mesh point gives the room another place to connect. Think about what you are trying to fix: the desk, the room, or most of the home.
+      </p>
+
+      <h2>Why can you have full Wi-Fi bars and still get slow downloads?</h2>
+      <p>
+        There are two connections to think about. Your device connects to a nearby point, and the point needs a way back to the router. That link back is called <strong>backhaul</strong>. A phone can have a strong signal to the point right beside it, but that does not tell you how well the point can reach the router. <a href={sources.meshTest} rel="nofollow noopener">Google’s mesh test checks that second connection</a> and warns that a weak link can limit speeds for devices attached to the point.
+      </p>
+      <p>
+        I think of it like carrying groceries through the house. Adding a drop-off table closer to the kitchen makes the last few steps easy. It does not help if the hallway to that table is blocked. That is why I would not put the extra box at the spot where the laptop already barely connects. <a href={sources.placement} rel="nofollow noopener">Google suggests placing a mesh point about halfway toward the weak area</a> in an open spot. I would use the same idea as a starting point for a wireless extender: try the landing or hallway first, then check the result from the room.
+      </p>
+      <p>
+        If the mesh app still reports a weak link after you move the point, check for Ethernet backhaul before buying another node. <a href={sources.wired} rel="nofollow noopener">Google lists the models that can be wired and shows how to connect them downstream of the main router</a>. Check the manual for your own model, especially if you already have a switch in a wiring closet. I would rather use a cable already in the wall than keep looking for a magic outlet.
+      </p>
+
+      <h2>How can you tell whether the extender or mesh actually helped?</h2>
+      <p>
+        Open <a href="/?dev=1">Guess the Speed in Dev mode</a> and use the same laptop for each run. I would start with the house quiet, so nobody starts a game update halfway through the comparison. Write down download, upload and ping instead of remembering only the biggest number.
+      </p>
+      <ol>
+        <li><strong>Start wired if you can.</strong> Connect to the main router with Ethernet and turn Wi-Fi off on the laptop for this run. If the wired test is also poor, do not assume a new Wi-Fi box will fix it.</li>
+        <li><strong>Try Wi-Fi near the main router.</strong> Unplug the cable, turn Wi-Fi back on and run the same test. This is the reference for how the laptop does when distance is not the obvious problem.</li>
+        <li><strong>Try Wi-Fi where it feels slow.</strong> Sit in the chair where the call drops. After moving the router or adding a point, repeat the run in that chair. If the router app shows which point the laptop is using, check it rather than assuming that the nearest point is the one carrying the traffic.</li>
+        <li><strong>Check again during normal use.</strong> Repeat at the time you usually notice the problem. Finally, try the actual call, stream or game rather than declaring victory from the speed test alone.</li>
+      </ol>
+      <p>
+        If wired and near-router tests are fine but the far room is slow, work on coverage or placement first. If every location, including wired, is slow when the house is busy, I would check what people are doing at the same time before changing hardware. The <a href="/how-much-internet-speed-do-i-need/">household speed calculator</a> is useful for that second question. It uses <a href={stream.source} rel="nofollow noopener">YouTube’s sustained {stream.down} Mbps recommendation</a> as its input for each 4K stream.
+      </p>
+      <p>
+        I would also write down where each box was plugged in. “We moved it upstairs” is less useful than “we moved it from the back bedroom to the landing.” If the result is worse tomorrow, you have a starting point instead of a memory of a fast test.
+      </p>
+      <p>
+        Dev mode’s 4K tick uses <strong>{dev4k} Mbps download</strong>. That is our rule of thumb, not YouTube’s number. <a href="/how-it-works/">Guess the Speed measures download, upload and idle ping to a nearby Cloudflare server</a>. It checks the home line and Wi-Fi along that route, not latency to a game server, video service or work data center. A good result does not prove any of those services will work well.
+      </p>
+
+      <h2>How much faster does the slow room need to be?</h2>
+      <p>
+        Start with what the room is for. For a TV, watch the stream you actually use. For a desk, take a call and check whether people can still hear you when the video is on. For downloads, here is an example using the same math as the <a href="/mbps-to-mbs/">Mbps to MB/s converter</a>. These are ideal transfer times at illustrative speeds, not results from an extender or mesh kit.
+      </p>
+      <div class="guide-table-wrap" role="region" aria-label="Example download time by measured speed" tabindex="0">
+        <table class="guide-table">
+          <caption>Ideal download time for a 1 GB file</caption>
+          <thead>
+            <tr><th scope="col">Download</th><th scope="col">File rate</th><th scope="col">Time</th></tr>
+          </thead>
+          <tbody>
+            {transferRows.map(({ mbps, megabytesPerSecond, time }) => (
+              <tr><th scope="row">{mbps} Mbps</th><td>{megabytesPerSecond} MB/s</td><td>{time}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        I did not find a universal Mbps gain or fixed extender penalty in the <a href={sources.layout} rel="nofollow noopener">Microsoft</a> or <a href={sources.meshTest} rel="nofollow noopener">Google</a> guidance. I would not shop on a promise that an extender always halves your speed or that mesh always doubles it. If the video stops buffering where you watch it and stays that way on a normal evening, the fix has done its job. You do not have to make the bedroom beat the living room.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+        {questions.map(({ question, answer, citation }) => (
+          <section>
+            <h3>{question}</h3>
+            <p>{answer}{citation && <> <a href={citation.url} rel="nofollow noopener">{citation.label}</a>.</>}</p>
+          </section>
+        ))}
+      </div>
+      <p>
+        Once the network is back to normal, ask everyone to guess which room is fastest. Then play the game and let the speed test settle it. I would keep the same laptop for every round so I have one less excuse when I lose.
+      </p>
+      <div class="story-cta">
+        <a class="go" href="/">Play Guess the Speed</a>
+      </div>
+    </article>
+  </main>
+</Base>
+
+<style>
+  .guide-table {
+    min-width: 0;
+  }
+
+  .guide-table th {
+    white-space: normal;
+  }
+</style>
