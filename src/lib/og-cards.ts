@@ -130,6 +130,15 @@ export const ogCards: readonly OgCard[] = [
     icon: "ph:plugs-connected-bold",
   },
   {
+    path: "/mesh-wifi-vs-extender/",
+    group: "Learn",
+    kicker: "Guide",
+    line1: "Mesh Wi-Fi vs",
+    line2: "an extender",
+    subtitle: "Which fixes a slow room? Test before you buy.",
+    icon: "ph:broadcast-bold",
+  },
+  {
     path: "/2-4-ghz-vs-5-ghz-wifi/",
     group: "Learn",
     kicker: "Guide",
