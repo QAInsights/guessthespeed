@@ -130,6 +130,15 @@ export const ogCards: readonly OgCard[] = [
     icon: "ph:plugs-connected-bold",
   },
   {
+    path: "/ethernet-speed-stuck-at-100-mbps/",
+    group: "Learn",
+    kicker: "Guide",
+    line1: "Ethernet stuck",
+    line2: "at 100 Mbps?",
+    subtitle: "Find the slow link before you upgrade your plan.",
+    icon: "ph:plugs-bold",
+  },
+  {
     path: "/mesh-wifi-vs-extender/",
     group: "Learn",
     kicker: "Guide",
