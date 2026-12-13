@@ -24,6 +24,19 @@ export interface Article {
 /** Every Speed School article, newest first. New article pages must be added here. */
 export const ARTICLES: Article[] = [
   {
+    path: "/ethernet-speed-stuck-at-100-mbps/",
+    title: "Ethernet Speed Stuck at 100 Mbps? How to Find the Limit",
+    excerpt:
+      "Check whether the cable, router port, dock or switch is limiting your wired connection before blaming your internet plan.",
+    category: "Guides",
+    published: "2026-12-09",
+    tldr: [
+      "A 100 Mbps Ethernet link is a local limit, not a measurement of your internet plan.",
+      "Test with a known-good Cat 5e or Cat 6 cable directly into a gigabit LAN port. Change one part at a time.",
+      "If your device links at 1 Gbps but the internet test is still slow, check the other wired links and compare results on another device.",
+    ],
+  },
+  {
     path: "/mesh-wifi-vs-extender/",
     title: "Mesh Wi-Fi vs Extender: Which Fixes a Slow Room?",
     excerpt:
