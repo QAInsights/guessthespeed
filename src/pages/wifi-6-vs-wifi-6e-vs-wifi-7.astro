@@ -1,0 +1,231 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleTools from '../components/ArticleTools.astro';
+import { ARTICLES } from '../lib/articles';
+import { downloadSeconds, formatDuration, mbpsToMBps } from '../lib/convert';
+import { ACTIVITY_RATES } from '../lib/speed-needs';
+import '../styles/site.css';
+
+const path = '/wifi-6-vs-wifi-6e-vs-wifi-7/';
+const article = ARTICLES.find((entry) => entry.path === path);
+if (!article) throw new Error(`Missing article metadata for ${path}`);
+const description =
+  'Compare Wi-Fi 6, 6E and 7 by bands, speed and device support. Learn when 6 GHz or Wi-Fi 7 is worth an upgrade and how to test your connection before buying.';
+
+const sources = {
+  alliance: 'https://www.wi-fi.org/wi-fi-macphy',
+  sixE: 'https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-brings-wi-fi-6-into-6-ghz',
+  seven: 'https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-introduces-wi-fi-certified-7',
+  fcc: 'https://docs.fcc.gov/public/attachments/FCC-20-51A1.txt',
+  apple: 'https://support.apple.com/en-us/102285',
+  appleSpecs: 'https://support.apple.com/guide/deployment/dep268652e6c/web',
+  windows: 'https://support.microsoft.com/en-us/windows/experience/connectivity-networking/faster-and-more-secure-wi-fi-in-windows',
+  layout: 'https://support.microsoft.com/en-us/windows/experience/connectivity-networking/wi-fi-and-your-home-layout',
+  cloudflare: 'https://blog.cloudflare.com/how-does-cloudflares-speed-test-really-work/',
+};
+
+const stream = ACTIVITY_RATES.streams4k;
+const fileGb = 5;
+const transferRows = [100, 300, 600].map((mbps) => {
+  const seconds = downloadSeconds(fileGb * 1_000_000_000, mbps);
+  return { mbps, mBps: mbpsToMBps(mbps), duration: seconds === null ? null : formatDuration(seconds) };
+});
+
+const questions = [
+  {
+    question: 'What is the difference between Wi-Fi 6, Wi-Fi 6E and Wi-Fi 7?',
+    answer: 'Wi-Fi 6 uses the 2.4 GHz and 5 GHz bands. Wi-Fi 6E extends Wi-Fi 6 to 6 GHz, while Wi-Fi 7 adds features such as Multi-Link Operation and support for 320 MHz channels in the 6 GHz band.',
+    citations: [{ url: sources.sixE, label: 'Wi-Fi Alliance on 6E' }, { url: sources.seven, label: 'Wi-Fi Alliance on Wi-Fi 7' }],
+  },
+  {
+    question: 'Is Wi-Fi 6E the same as Wi-Fi 7?',
+    answer: 'No. Wi-Fi 6E extends the same 802.11ax generation into 6 GHz, while Wi-Fi 7 is 802.11be. A Wi-Fi 6E device can use 6 GHz on a compatible Wi-Fi 7 network without gaining Wi-Fi 7 features.',
+    citations: [{ url: sources.windows, label: 'Microsoft on Wi-Fi generations' }, { url: sources.apple, label: 'Apple on Wi-Fi compatibility' }],
+  },
+  {
+    question: 'Will a Wi-Fi 7 router make my internet faster?',
+    answer: 'A Wi-Fi 7 router can improve the wireless part of your internet connection if that part is holding you back and your device can use the relevant features. It cannot raise the speed your internet provider delivers to the router.',
+    citations: [{ url: sources.windows, label: 'Microsoft on Wi-Fi 7 requirements' }],
+  },
+  {
+    question: 'Does 6 GHz Wi-Fi reach farther through walls?',
+    answer: 'No. Microsoft describes 6 GHz Wi-Fi as having shorter range and passing through walls less well than the other Wi-Fi bands. Try it near the router first and test from the room where you actually need it.',
+    citations: [{ url: sources.layout, label: 'Microsoft on Wi-Fi and home layout' }],
+  },
+  {
+    question: 'How do I know if my Windows laptop supports Wi-Fi 7?',
+    answer: 'Microsoft says Wi-Fi 7 is available starting with Windows 11 version 24H2 and requires a compatible wireless adapter. Run netsh wlan show drivers and look for 802.11be under Radio types supported.',
+    citations: [{ url: sources.windows, label: 'Microsoft on adapter and Windows requirements' }],
+  },
+  {
+    question: 'Is every Wi-Fi 7 device guaranteed to use a 320 MHz channel?',
+    answer: 'No. Wi-Fi 7 uses 320 MHz channels in the 6 GHz band, where permitted. Check the channel widths listed for the specific router and device rather than assuming the Wi-Fi 7 label guarantees that width.',
+    citations: [{ url: sources.seven, label: 'Wi-Fi Alliance on 320 MHz' }, { url: sources.appleSpecs, label: 'Apple device specifications' }],
+  },
+];
+
+const faqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: questions.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+};
+
+const articleSchema = {
+  '@type': 'Article',
+  headline: article.title,
+  description,
+  author: {
+    '@type': 'Person',
+    '@id': 'https://guessthespeed.com/#author',
+    name: 'NaveenKumar Namachivayam',
+    url: 'https://qainsights.com',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Guess the Speed',
+    url: 'https://guessthespeed.com',
+  },
+  datePublished: article.published,
+  mainEntityOfPage: `https://guessthespeed.com${path}`,
+};
+---
+
+<Base title={article.title} {description} breadcrumb="Wi-Fi 6 vs Wi-Fi 6E vs Wi-Fi 7" schema={[articleSchema, faqSchema]}>
+  <main class="wrap content-page">
+    <span class="round-banner">Speed School</span>
+    <h1>{article.title}</h1>
+    <p class="lede">
+      Keep <strong>Wi-Fi 6</strong> if it already delivers the speed you need; choose <strong>Wi-Fi 6E</strong> if you want <strong>6 GHz</strong> and your devices support it (<a href={sources.sixE} rel="nofollow">Wi-Fi Alliance on 6E</a>).
+      Consider <strong>Wi-Fi 7</strong> if you have compatible devices and can use features such as Multi-Link Operation or <strong>320 MHz</strong> channels, not just because your internet feels slow (<a href={sources.seven} rel="nofollow">Wi-Fi Alliance on Wi-Fi 7</a>).
+    </p>
+    <ArticleTools {path} />
+    <article class="content-card stk">
+      <p>
+        When someone asks me if they need a new router, I ask where the connection is slow and what they were doing when they noticed it. A laptop taking too long to download a game in the same room as the router is a different problem from a video call breaking up in the room at the end of the hall. I would not buy the same solution for both without running a test first.
+      </p>
+
+      <h2>What actually changes from Wi-Fi 6 to Wi-Fi 6E to Wi-Fi 7?</h2>
+      <p>
+        Wi-Fi 6 and Wi-Fi 6E belong to the same generation, which <a href={sources.windows} rel="nofollow">Microsoft identifies as IEEE 802.11ax</a>. The E is the clue: the <a href={sources.sixE} rel="nofollow">Wi-Fi Alliance uses Wi-Fi 6E for devices that extend Wi-Fi 6 into 6 GHz</a>. Wi-Fi 7, or IEEE 802.11be, changes what compatible devices can do over the air, not just which frequencies they can use. That is the distinction I look for on a spec sheet.
+      </p>
+      <div class="guide-table-wrap" role="region" aria-label="Wi-Fi generation comparison" tabindex="0">
+        <table class="guide-table">
+          <caption>Wi-Fi 6, Wi-Fi 6E and Wi-Fi 7 compared</caption>
+          <thead>
+            <tr><th scope="col">Generation</th><th scope="col">Bands</th><th scope="col">What changes</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><a href={sources.alliance} rel="nofollow">Wi-Fi 6</a></th><td>2.4 and 5 GHz</td><td>Up to 160 MHz channel support and 1024-QAM.</td></tr>
+            <tr><th scope="row"><a href={sources.sixE} rel="nofollow">Wi-Fi 6E</a></th><td>Adds 6 GHz</td><td>Same generation, with more space for channels up to 160 MHz.</td></tr>
+            <tr><th scope="row"><a href={sources.seven} rel="nofollow">Wi-Fi 7</a></th><td>2.4, 5 and 6 GHz, depending on hardware and region</td><td>Adds up to 320 MHz channels in 6 GHz, 4K-QAM and Multi-Link Operation.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Read those widths as capabilities, not promises for every device or installation. In the US, the <a href={sources.fcc} rel="nofollow">FCC opened 1,200 MHz of spectrum for unlicensed use, from 5.925 to 7.125 GHz</a>, subject to rules that protect existing licensed services. That is the space available in the band under US rules, not the width of a single channel and certainly not a speed in Mbps. The <a href={sources.seven} rel="nofollow">Wi-Fi Alliance ties 320 MHz operation to availability of 6 GHz for Wi-Fi</a>; check what your router and client actually support in your region.
+      </p>
+
+      <h2>When does Wi-Fi 6E make more sense than Wi-Fi 7?</h2>
+      <p>
+        Suppose your laptop already supports 6E, you sit near the router, and your current Wi-Fi is slow at that desk. A 6E router gives that laptop access to the extra band without asking you to replace the laptop. The <a href={sources.sixE} rel="nofollow">Wi-Fi Alliance points to more wide channels and less interference from older Wi-Fi devices</a> as reasons to use 6 GHz. That solves a specific problem. It does not mean every room will see a higher number.
+      </p>
+      <p>
+        I would not buy 6E just to reach a room beyond several walls. <a href={sources.layout} rel="nofollow">Microsoft's home Wi-Fi guide</a> notes that 6 GHz has shorter range and goes through walls less well than the other bands. If moving the same laptop closer to the router helps, investigate placement first. Our <a href="/2-4-ghz-vs-5-ghz-wifi/">Wi-Fi band guide</a> helps you pick a band; the <a href="/mesh-wifi-vs-extender/">mesh versus extender guide</a> is a better starting point if you need coverage in another room.
+      </p>
+
+      <h2>What do 320 MHz, 4K-QAM and Multi-Link Operation buy you?</h2>
+      <p>
+        A wider channel gives your wireless link more room to carry data. The <a href={sources.alliance} rel="nofollow">Wi-Fi Alliance's generation overview</a> lists 160 MHz for Wi-Fi 6 and 320 MHz in 6 GHz for Wi-Fi 7. Think of it like giving a load test more room to run concurrent work: great if that resource was the limit, no help if you are already waiting on the service at the other end. For a router purchase, I ask whether the device doing the large transfers can use the wider channel.
+      </p>
+      <p>
+        QAM is about how the radio encodes data, not how wide that channel is. The <a href={sources.alliance} rel="nofollow">Wi-Fi Alliance describes 1024-QAM as encoding more data in the same amount of spectrum</a> and rates Wi-Fi 7's 4K-QAM at a <strong>20% higher transmission rate</strong> than 1024-QAM. That comparison is for the modulation modes. It is not a promise that a browser test or a file transfer will become 20% faster when you swap routers.
+      </p>
+      <p>
+        Multi-Link Operation, or MLO, is different again. The <a href={sources.seven} rel="nofollow">Wi-Fi Alliance explains that MLO lets compatible devices transmit and receive over multiple wireless links</a>, helping throughput, latency and reliability. In performance testing I look at how much work finished and how long each response took. A wireless feature that can help both is interesting, but I would still test the activity I care about instead of assuming a smoother call from a higher download result.
+      </p>
+
+      <h2>Which devices can use the upgrade you are paying for?</h2>
+      <p>
+        Start with the device that has the problem, not the router listing. <a href={sources.apple} rel="nofollow">Apple's Wi-Fi 6E and Wi-Fi 7 support page</a> lists compatible models and explains that the router or access point must support the corresponding network. A compatible Apple device can join a Wi-Fi 7 network without supporting the full set of Wi-Fi 7 features. For example, <a href={sources.appleSpecs} rel="nofollow">Apple lists Wi-Fi 7 for the iPhone 16 but specifies a maximum channel width of 160 MHz at 6 GHz</a>. If that phone is the reason you are shopping, do not pay for a 320 MHz router on its behalf. Apple also recommends using one network name across the router's bands rather than creating separate names just to get onto 6 GHz.
+      </p>
+      <p>
+        On a PC, <a href={sources.windows} rel="nofollow">Microsoft says Wi-Fi 7 starts with Windows 11 version 24H2</a> and calls for a compatible adapter, router and WPA3 support. Open Terminal or Command Prompt and run <code>netsh wlan show drivers</code>. Look for <code>802.11be</code> under <strong>Radio types supported</strong>; <code>802.11ax</code> alone identifies the Wi-Fi 6 generation, not whether that specific adapter supports 6 GHz. For 6E, look up the exact adapter model before buying a router. Microsoft also shows where to check the connected band in Windows network properties, which is useful once you start comparing results.
+      </p>
+
+      <h2>When would a faster Wi-Fi link change your internet speed?</h2>
+      <p>
+        The number I care about is how much data reaches the device, not the number printed on the router. As an example, <a href={stream.source} rel="nofollow">YouTube recommends a sustained {stream.down} Mbps for 4K UHD</a>, which is also the rate our household calculator uses for one 4K stream. If that is the only thing you are trying to fix and the TV's connection already delivers what it needs, raising the peak download rate is not much of a reason to shop. A large game download is a different story.
+      </p>
+      <div class="guide-table-wrap" role="region" aria-label="Ideal download times at example speeds" tabindex="0">
+        <table class="guide-table">
+          <caption>Ideal time to download a {fileGb} GB file at example measured rates</caption>
+          <thead>
+            <tr><th scope="col">Download rate</th><th scope="col">File rate</th><th scope="col">Ideal time</th></tr>
+          </thead>
+          <tbody>
+            {transferRows.map(({ mbps, mBps, duration }) => (
+              <tr><th scope="row">{mbps} Mbps</th><td>{mBps} MB/s</td><td>{duration}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        These are examples calculated with the site's converter, not results for Wi-Fi 6, 6E or 7. They assume the transfer holds that rate from start to finish, with no time lost to overhead. If a router helps the laptop reach a higher sustained speed, that difference matters on a large transfer. If the internet plan or the download source is already the limit, the better local link does not move that limit.
+      </p>
+
+      <h2>How would I test before spending money on a router?</h2>
+      <p>
+        I borrow a habit from performance testing: change one thing at a time. Use the same laptop, browser and test service. Pause other big transfers for the baseline, then repeat your comparison around the time the problem usually happens. Write down the room, connection type, download, upload and ping each time. I would rather have a few repeatable results than the best run from either router.
+      </p>
+      <ol>
+        <li><strong>Start with Ethernet at the router.</strong> This gives you a comparison without Wi-Fi in the path. If repeat wired runs are well below what you expect, use the <a href="/am-i-getting-the-speed-i-pay-for/">plan speed check</a> rather than buying a router on that evidence alone.</li>
+        <li><strong>Run Wi-Fi near the router, then in the problem room.</strong> Check which band the laptop actually joined. A good near-router result and a poor result farther away would send me back to placement and coverage first.</li>
+        <li><strong>If you upgrade, repeat the same runs.</strong> Check the device and room that motivated the purchase, then try the real call, game or download separately. If the only improvement is on a laptop beside the router and the problem was the TV upstairs, that is not the improvement you were looking for.</li>
+      </ol>
+      <p>
+        The <a href="/how-it-works/">Guess the Speed test</a> measures download, upload and idle ping to a nearby Cloudflare server, including when you look at ping in Dev mode (<a href={sources.cloudflare} rel="nofollow">Cloudflare explains how its test reaches a nearby data center</a>). That makes it useful for comparing your home line and Wi-Fi on that route. It does not measure the path to a game server, your video service or an employer's data center, and it cannot tell you whether any of those services' targets are met.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+        {questions.map(({ question, answer, citations }) => (
+          <section>
+            <h3>{question}</h3>
+            <p>
+              {answer}{' '}
+              ({citations.map(({ url, label }, index) => (
+                <Fragment>{index > 0 && '; '}<a href={url} rel="nofollow">{label}</a></Fragment>
+              ))})
+            </p>
+          </section>
+        ))}
+      </div>
+      <p>
+        If you are testing tonight, play the game while you are at it. Let everyone guess the download and upload near the router, then take the same device to the slow room and guess again. I would bet on the family member who uses that room every day.
+      </p>
+      <div class="story-cta">
+        <a class="go" href="/">Start a game</a>
+      </div>
+    </article>
+  </main>
+</Base>
+
+<style>
+  .guide-table {
+    min-width: 0;
+  }
+
+  .guide-table th {
+    white-space: normal;
+  }
+
+  @media (max-width: 480px) {
+    .guide-table th,
+    .guide-table td {
+      padding-inline: 8px;
+    }
+  }
+</style>
