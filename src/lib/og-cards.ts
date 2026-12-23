@@ -148,6 +148,15 @@ export const ogCards: readonly OgCard[] = [
     icon: "ph:broadcast-bold",
   },
   {
+    path: "/wifi-6-vs-wifi-6e-vs-wifi-7/",
+    group: "Learn",
+    kicker: "Guide",
+    line1: "Wi-Fi 6 vs 6E",
+    line2: "vs Wi-Fi 7",
+    subtitle: "What changes, what your devices support and when to upgrade.",
+    icon: "ph:wifi-high-bold",
+  },
+  {
     path: "/2-4-ghz-vs-5-ghz-wifi/",
     group: "Learn",
     kicker: "Guide",

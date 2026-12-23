@@ -24,6 +24,19 @@ export interface Article {
 /** Every Speed School article, newest first. New article pages must be added here. */
 export const ARTICLES: Article[] = [
   {
+    path: "/wifi-6-vs-wifi-6e-vs-wifi-7/",
+    title: "Wi-Fi 6 vs Wi-Fi 6E vs Wi-Fi 7: Do You Need to Upgrade?",
+    excerpt:
+      "Compare bands, channel widths and device support, then test whether a router upgrade would fix the connection you actually use.",
+    category: "Guides",
+    published: "2026-12-23",
+    tldr: [
+      "Keep Wi-Fi 6 if it meets your needs. Wi-Fi 6E extends Wi-Fi 6 to 6 GHz for devices and routers that support it.",
+      "Wi-Fi 7 adds Multi-Link Operation, 4K-QAM and support for 320 MHz channels in 6 GHz where available. Check the router and device before buying.",
+      "Compare wired speed, Wi-Fi near the router and Wi-Fi in the slow room. A newer router does not raise the speed your internet provider delivers.",
+    ],
+  },
+  {
     path: "/ethernet-speed-stuck-at-100-mbps/",
     title: "Ethernet Speed Stuck at 100 Mbps? How to Find the Limit",
     excerpt:

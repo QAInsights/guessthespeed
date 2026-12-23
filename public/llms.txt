@@ -31,6 +31,7 @@
 - [Internet speed 101](https://guessthespeed.com/internet-speed-101/)
 - [What is a good internet speed?](https://guessthespeed.com/what-is-a-good-internet-speed/)
 - [Speed School](https://guessthespeed.com/speed-school/): searchable index of every guide, tool and game night article
+- [Wi-Fi 6 vs Wi-Fi 6E vs Wi-Fi 7](https://guessthespeed.com/wifi-6-vs-wifi-6e-vs-wifi-7/): compare 6 GHz, 320 MHz channels, Multi-Link Operation and device requirements, then test whether you need a new router.
 - [Ethernet Speed Stuck at 100 Mbps?](https://guessthespeed.com/ethernet-speed-stuck-at-100-mbps/): distinguish the local link rate from internet speed, then isolate the cable, port, dock or switch before upgrading.
 - [Mesh Wi-Fi vs Extender](https://guessthespeed.com/mesh-wifi-vs-extender/): sourced guidance on fixing one slow room or several, placing a node, checking backhaul and measuring speed before and after.
 - [Fiber vs Cable vs 5G Home Internet](https://guessthespeed.com/fiber-vs-cable-vs-5g-home-internet/): FCC and Ofcom evidence on upload, download and latency, what to check on a plan and how to test it at home.
