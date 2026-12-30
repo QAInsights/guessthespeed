@@ -274,6 +274,7 @@
   "footer_wifi_generations": "Wi-Fi 6 vs Wi-Fi 6E vs Wi-Fi 7",
   "footer_mesh_wifi_extender": "Mesh Wi-Fi vs extender",
   "footer_ethernet_100_mbps": "Ethernet stuck at 100 Mbps",
+  "footer_mbps_per_device": "How many Mbps per device?",
   "footer_home_internet_types": "Fiber vs cable vs 5G home internet",
   "footer_plan_speed_check": "Plan speed check",
   "footer_speed_calculator": "Speed calculator",

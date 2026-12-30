@@ -24,6 +24,20 @@ export interface Article {
 /** Every Speed School article, newest first. New article pages must be added here. */
 export const ARTICLES: Article[] = [
   {
+    path: "/how-many-mbps-per-device/",
+    title: "How Many Mbps Do I Need per Device? A Household Guide",
+    excerpt:
+      "Budget download and upload for what people do at the same time, not for the number of devices connected to your Wi-Fi.",
+    category: "Guides",
+    published: "2026-12-30",
+    tldr: [
+      "Do not divide your plan speed by the number of devices. Add the activities that overlap and budget download and upload separately.",
+      "One TV showing a movie counts as one stream, regardless of how many people are watching.",
+      "The calculator allows 1 Mbps down and 1 Mbps up for each smart-home or idle device. That is a planning allowance, not measured idle traffic.",
+      "Compare a quiet baseline with what happens at your usual busy time before paying for a faster plan.",
+    ],
+  },
+  {
     path: "/wifi-6-vs-wifi-6e-vs-wifi-7/",
     title: "Wi-Fi 6 vs Wi-Fi 6E vs Wi-Fi 7: Do You Need to Upgrade?",
     excerpt:
