@@ -14,7 +14,7 @@ const description =
   'Find out how many Mbps you need per device or person. Compare idle devices, 4K streams, video calls and downloads, then budget download and upload speed.';
 
 const sources = {
-  model: '#calculator-assumptions',
+  model: '/how-much-internet-speed-do-i-need/',
   cloudflare: 'https://blog.cloudflare.com/how-does-cloudflares-speed-test-really-work/',
 };
 const { streams4k, streamsHd, callsHd, onlineGamers, largeDownloads, smartHomeDevices } = ACTIVITY_RATES;
@@ -128,7 +128,7 @@ const articleSchema = {
       <p>
         I would not. Think of the plan as shared capacity, not a row of reserved seats. A TV playing a film needs a stream whether one person is watching or the whole family is on the couch.
         If one person starts a second stream in another room, that is another activity. If everyone leaves the room and stops playback, the devices might all stay connected but the streams are gone.
-        This is why our <a href="/how-much-internet-speed-do-i-need/">household speed calculator</a> asks for active streams, calls and transfers rather than dividing your plan by the number of people.
+        This is why our <a href={sources.model}>household speed calculator</a> asks for active streams, calls and transfers rather than dividing your plan by the number of people.
       </p>
       <p>
         Start with a real window in your day. In my house I would pick the time I am most likely to hear someone call out that the internet is slow.
@@ -171,7 +171,7 @@ const articleSchema = {
           </tbody>
         </table>
       </div>
-      <p id="calculator-assumptions">
+      <p>
         The table uses our calculator's formula: add the activities in each direction, allow 25% headroom and apply its planning floors of 25 Mbps down and 5 Mbps up.
         The allowances include {callsHd.down} Mbps down and {callsHd.up} Mbps up for a group call and {smartHomeDevices.down} Mbps down and {smartHomeDevices.up} Mbps up for each smart-home or idle device.
         These are the estimates before rounding up to plan tiers. The quiet row is not a measurement of what the house uses at rest. The last row adds a {largeDownloads.down} Mbps download allowance for the update, not a promise that an uncapped update stays at that rate.
