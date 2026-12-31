@@ -203,6 +203,15 @@ export const ogCards: readonly OgCard[] = [
     icon: "ph:laptop-bold",
   },
   {
+    path: "/how-many-mbps-per-device/",
+    group: "Learn",
+    kicker: "Guide",
+    line1: "How many Mbps",
+    line2: "per device?",
+    subtitle: "Budget for overlapping streams, calls and downloads",
+    icon: "ph:chart-line-bold",
+  },
+  {
     path: "/how-much-internet-speed-do-i-need/",
     group: "Tools",
     kicker: "Free tool",

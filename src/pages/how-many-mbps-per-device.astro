@@ -1,0 +1,239 @@
+---
+import Base from '../layouts/Base.astro';
+import ArticleTools from '../components/ArticleTools.astro';
+import { ARTICLES } from '../lib/articles';
+import { downloadSeconds, formatDuration, mbpsToMBps } from '../lib/convert';
+import { DEV_USE_THRESHOLDS } from '../lib/devresult';
+import { ACTIVITY_RATES, recommendSpeed, type ActivityId } from '../lib/speed-needs';
+import '../styles/site.css';
+
+const path = '/how-many-mbps-per-device/';
+const article = ARTICLES.find((entry) => entry.path === path);
+if (!article) throw new Error(`Missing article metadata for ${path}`);
+const description =
+  'Find out how many Mbps you need per device or person. Compare idle devices, 4K streams, video calls and downloads, then budget download and upload speed.';
+
+const sources = {
+  model: '/how-much-internet-speed-do-i-need/',
+  cloudflare: 'https://blog.cloudflare.com/how-does-cloudflares-speed-test-really-work/',
+};
+const { streams4k, streamsHd, callsHd, onlineGamers, largeDownloads, smartHomeDevices } = ACTIVITY_RATES;
+const netflix4k = 15;
+const quiet: Record<ActivityId, number> = {
+  streams4k: 0,
+  streamsHd: 0,
+  callsHd: 0,
+  onlineGamers: 0,
+  largeDownloads: 0,
+  smartHomeDevices: 4,
+};
+const evening = { ...quiet, streams4k: 1, callsHd: 1 };
+const scenarios = [
+  { label: 'Smart-home allowance only', counts: quiet },
+  { label: 'Add a 4K stream and group call', counts: evening },
+  { label: 'Add a large download too', counts: { ...evening, largeDownloads: 1 } },
+].map(({ label, counts }) => ({ label, ...recommendSpeed(counts) }));
+const [, , busy] = scenarios;
+const fileGb = 5;
+const downloadRate = mbpsToMBps(largeDownloads.down);
+const exampleSeconds = downloadSeconds(fileGb * 1_000_000_000, largeDownloads.down);
+const exampleTime = exampleSeconds === null ? null : formatDuration(exampleSeconds);
+
+const questions = [
+  {
+    question: 'How many Mbps do I need per device?',
+    answer: `There is no fixed Mbps allowance for every device. Budget by activity: YouTube recommends ${streams4k.down} Mbps of sustained download for one 4K stream, while the Guess the Speed calculator budgets ${callsHd.down} Mbps down and ${callsHd.up} Mbps up for one HD group call.`,
+    links: [
+      { url: streams4k.source, label: 'YouTube playback recommendations' },
+      { url: sources.model, label: 'Calculator rates' },
+    ],
+  },
+  {
+    question: 'Should I divide my internet speed by the number of people in my home?',
+    answer: 'No. Add the activities that overlap instead. Two people watching the same TV count as one stream, while one person streaming video on a tablet and joining a call on a laptop has two activities to budget for.',
+    links: [{ url: sources.model, label: 'How the calculator counts activities' }],
+  },
+  {
+    question: 'Do idle devices need 1 Mbps each?',
+    answer: `No. The Guess the Speed calculator sets aside ${smartHomeDevices.down} Mbps download and ${smartHomeDevices.up} Mbps upload per device in its smart-home or idle-device category. This is a planning allowance, not a measured idle rate or a requirement.`,
+    links: [{ url: sources.model, label: 'Smart-home planning allowance' }],
+  },
+  {
+    question: 'Is 100 Mbps enough for several devices?',
+    answer: `A 100 Mbps download plan would cover the calculator’s ${busy.down} Mbps download estimate for one 4K stream, one HD group call, one large download allowance and four smart-home allowances. Check upload separately: the same example estimates ${busy.up} Mbps up with headroom, and neither figure guarantees how the apps will perform over Wi-Fi.`,
+    links: [{ url: sources.model, label: 'Calculator assumptions' }],
+  },
+  {
+    question: 'How much speed should I budget for a game update?',
+    answer: `The Guess the Speed calculator reserves ${largeDownloads.down} Mbps of download capacity per active large download. That is a planning allowance, not a game requirement or a cap on the download; Steam lets you set a limit if you want to control its share.`,
+    links: [
+      { url: sources.model, label: 'Large-download planning allowance' },
+      { url: largeDownloads.source, label: 'Steam download limit' },
+    ],
+  },
+  {
+    question: 'Does a speed test tell me what every device will get?',
+    answer: 'No. Guess the Speed measures the path from the device you tested to a nearby Cloudflare server. A test on your wired computer does not certify the Wi-Fi speed at the TV or the latency to a meeting or gaming service.',
+    links: [{ url: sources.cloudflare, label: 'Where Cloudflare measures speed' }],
+  },
+];
+
+const faqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: questions.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
+};
+
+const articleSchema = {
+  '@type': 'Article',
+  headline: article.title,
+  description,
+  author: {
+    '@type': 'Person',
+    '@id': 'https://guessthespeed.com/#author',
+    name: 'NaveenKumar Namachivayam',
+    url: 'https://qainsights.com',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Guess the Speed',
+    url: 'https://guessthespeed.com',
+  },
+  datePublished: article.published,
+  mainEntityOfPage: `https://guessthespeed.com${path}`,
+};
+---
+
+<Base title={article.title} {description} breadcrumb="Mbps per device" schema={[articleSchema, faqSchema]}>
+  <main class="wrap content-page">
+    <span class="round-banner">Speed School</span>
+    <h1>How Many Mbps Do I Need per Device or Person?</h1>
+    <p class="lede">
+      There is no fixed Mbps per device or person: budget for what runs at the same time, in both directions.
+      For one 4K stream, <a href={streams4k.source} rel="nofollow">YouTube recommends <strong>{streams4k.down} Mbps download</strong></a>,
+      and for one HD group call, our calculator budgets <strong>{callsHd.down} Mbps down and {callsHd.up} Mbps up</strong>.
+    </p>
+    <ArticleTools path="/how-many-mbps-per-device/" />
+    <article class="content-card stk">
+      <p>
+        When I worked in performance testing, the number of accounts in a system was rarely the number I wanted first. I wanted to know what people were doing at the same time.
+        A customer who signed in this morning and left the tab open is not the same as a customer running a report right now. I look at the device list on my home router the same way.
+        The list tells me what is connected. It does not tell me what will happen when I start a call during family movie night.
+      </p>
+
+      <h2>Should you divide your plan speed by the number of devices?</h2>
+      <p>
+        I would not. Think of the plan as shared capacity, not a row of reserved seats. A TV playing a film needs a stream whether one person is watching or the whole family is on the couch.
+        If one person starts a second stream in another room, that is another activity. If everyone leaves the room and stops playback, the devices might all stay connected but the streams are gone.
+        This is why our <a href={sources.model}>household speed calculator</a> asks for active streams, calls and transfers rather than dividing your plan by the number of people.
+      </p>
+      <p>
+        Start with a real window in your day. In my house I would pick the time I am most likely to hear someone call out that the internet is slow.
+        Write down what was running right then. A TV, a laptop and a console on a list tell me less than a movie, a meeting and a game update all happening together.
+        If you can move the update until after the meeting, model the two schedules separately. You may be able to solve the problem with the plan you already have.
+      </p>
+
+      <h2>How much should you budget for each active device?</h2>
+      <p>
+        Use the service and the quality setting, not the type of device. For a TV or tablet, <a href={streamsHd.source} rel="nofollow">Netflix recommends {streamsHd.down} Mbps or higher for full HD and {netflix4k} Mbps or higher for 4K</a>.
+        <a href={streams4k.source} rel="nofollow">YouTube recommends a sustained {streams4k.down} Mbps for 4K</a>, which is the 4K download allowance we use.
+        That does not make the Netflix number wrong. It means the services publish different recommendations, and it tells you which assumption goes into our example.
+      </p>
+      <p>
+        For the laptop, our HD group-call budget is {callsHd.down} Mbps down and {callsHd.up} Mbps up.
+        <a href={callsHd.source} rel="nofollow">Zoom lists its 1080p group-call rates in the opposite direction, {callsHd.down} Mbps up and {callsHd.up} Mbps down</a>.
+        I keep the household examples consistent with the site calculator. If you are sizing a connection for Zoom specifically, use Zoom's upload figure rather than treating our calculator allowance as Zoom's recommendation.
+      </p>
+      <p>
+        For the console, first ask whether someone is streaming the game or downloading it. <a href={onlineGamers.source} rel="nofollow">PlayStation recommends at least {onlineGamers.down} Mbps in both directions for best Remote Play performance</a>.
+        That is guidance for Remote Play, not a speed target for every game or a patch download. If Remote Play and a meeting happen together, count both. If the console is only connected and nobody is playing, do not count a Remote Play session.
+      </p>
+
+      <h2>What happens when the same household gets busy?</h2>
+      <p>
+        Keep the devices the same: a TV, a laptop, a console and the same smart-home devices. In the quiet row, the TV, laptop and console have no active stream, call or download.
+        For the smart-home devices I used the site's own planning allowance of {smartHomeDevices.down} Mbps down and {smartHomeDevices.up} Mbps up per device.
+        That is space set aside in the model. It is not what a device actually uses while idle or a requirement for a camera that is uploading footage. Check your model's rate separately if you have a device that regularly moves a lot of data.
+      </p>
+      <div class="guide-table-wrap" role="region" aria-label="Download and upload budget for the same devices at different times" tabindex="0">
+        <table class="guide-table household-budget">
+          <caption>Estimated Mbps for the same household, with calculator headroom</caption>
+          <thead>
+            <tr><th scope="col">What overlaps</th><th scope="col">Down</th><th scope="col">Up</th></tr>
+          </thead>
+          <tbody>
+            {scenarios.map(({ label, down, up }) => (
+              <tr><th scope="row">{label}</th><td>{down}</td><td>{up}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The table uses our calculator's formula: add the activities in each direction, allow 25% headroom and apply its planning floors of 25 Mbps down and 5 Mbps up.
+        The allowances include {callsHd.down} Mbps down and {callsHd.up} Mbps up for a group call and {smartHomeDevices.down} Mbps down and {smartHomeDevices.up} Mbps up for each smart-home or idle device.
+        These are the estimates before rounding up to plan tiers. The quiet row is not a measurement of what the house uses at rest. The last row adds a {largeDownloads.down} Mbps download allowance for the update, not a promise that an uncapped update stays at that rate.
+        Upload stays the same in this model because the added activity is a download. If you are instead backing up photos, add that traffic to the upload side.
+      </p>
+      <p>
+        To put the download allowance in terms I can see on a screen, {largeDownloads.down} Mbps is {downloadRate} MB/s, and a {fileGb} GB download held at that rate would take about {exampleTime}.
+        That is the ideal estimate from our <a href="/mbps-to-mbs/">download-time converter</a>, not a prediction for an actual update. I use it to decide if I can wait until after a meeting.
+        If I need the update to run now, <a href={largeDownloads.source} rel="nofollow">Steam has a download-speed limit</a>. A limit is something you set in the app; an allowance in a calculator does not change any settings.
+      </p>
+
+      <h2>How do you work out Mbps per person without guessing?</h2>
+      <ol>
+        <li><strong>List the activities, not the screens.</strong> Start with the busiest ordinary hour, not every possible thing the household could do. Count one movie on a shared TV once. If two people are on separate video calls, count both.</li>
+        <li><strong>Make a download column and an upload column.</strong> Use the service guidance when it is available. Note the quality setting you looked up so you can compare like with like later. Treat the calculator's allowances as estimates, not requirements stamped on a device.</li>
+        <li><strong>Keep optional transfers separate.</strong> Try a version of the list with the update or backup and a version without it. I would rather find out I can schedule an update for later than pay for extra capacity to cover a problem I can move.</li>
+        <li><strong>Compare both totals with the plan.</strong> Read the upload line on the provider's offer as well as the headline download number. Then check what you actually see before assuming the plan, the router or the device is the limit.</li>
+      </ol>
+
+      <h2>How do you check the estimate before paying for a faster plan?</h2>
+      <p>
+        I would take the same laptop and test first near the router, then in the room where the problem happens. If possible, add a wired check and follow the <a href="/am-i-getting-the-speed-i-pay-for/">plan speed check</a>.
+        Start while the connection is quiet so you have a baseline. Then try the actual activities at the usual busy time. If that is when things break, pause one large transfer and see whether the problem changes. Keep the room and device the same for that comparison.
+      </p>
+      <p>
+        Guess the Speed and the idle ping in <a href="/?dev=1">Dev mode</a> measure to a nearby <a href={sources.cloudflare} rel="nofollow">Cloudflare server</a>.
+        That checks your home line and the Wi-Fi in use, as part of the route to that server. It does not measure latency to a game server, a meeting service or a streaming provider.
+        The {DEV_USE_THRESHOLDS.streaming4kDownMbps} Mbps 4K check in that view is our own download threshold, not a promise that the TV can sustain playback.
+        If the laptop test looks good but only the TV struggles, repeat the check from the TV's room and try the app there before changing plans.
+      </p>
+      <p>
+        Once you have your baseline, try having everyone guess it before you run the test again. That is the part my kids are interested in.
+        Keep the troubleshooting runs separate, though. I want to know what changed between those runs, even if I lose the family round again.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+        {questions.map(({ question, answer, links }) => (
+          <section>
+            <h3>{question}</h3>
+            <p>
+              {answer}{' '}
+              {links.map(({ url, label }, i) => (
+                <>{i > 0 && ', '}<a href={url} rel={url.startsWith('https://') ? 'nofollow' : undefined}>{label}</a></>
+              ))}
+            </p>
+          </section>
+        ))}
+      </div>
+      <div class="story-cta">
+        <a class="go" href="/">Play Guess the Speed</a>
+      </div>
+    </article>
+  </main>
+</Base>
+
+<style>
+  .household-budget {
+    min-width: 0;
+  }
+
+  .household-budget th {
+    white-space: normal;
+  }
+</style>

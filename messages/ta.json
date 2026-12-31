@@ -274,6 +274,7 @@
   "footer_wifi_generations": "வைஃபை 6, 6E, 7 ஒப்பீடு",
   "footer_mesh_wifi_extender": "மெஷ் வைஃபையா, வைஃபை நீட்டிப்பானா?",
   "footer_ethernet_100_mbps": "ஈதர்நெட் வேகம் 100 Mbps-ல் நின்றுவிட்டதா?",
+  "footer_mbps_per_device": "ஒரு சாதனத்திற்கு எத்தனை Mbps தேவை?",
   "footer_home_internet_types": "வீட்டு இணையம்: கண்ணாடி இழை, கேபிள் அல்லது 5G",
   "footer_plan_speed_check": "திட்ட வேகச் சோதனை",
   "footer_speed_calculator": "வேகக் கணிப்பான்",

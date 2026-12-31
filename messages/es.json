@@ -274,6 +274,7 @@
   "footer_wifi_generations": "Comparación de Wi-Fi 6, 6E y 7",
   "footer_mesh_wifi_extender": "Wi-Fi en malla o repetidor",
   "footer_ethernet_100_mbps": "Ethernet limitado a 100 Mbps",
+  "footer_mbps_per_device": "¿Cuántos Mbps necesito por dispositivo?",
   "footer_home_internet_types": "Internet en casa: fibra, cable o 5G",
   "footer_plan_speed_check": "Revisar velocidad del plan",
   "footer_speed_calculator": "Calculadora de velocidad",
